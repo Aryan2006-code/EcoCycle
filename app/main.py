@@ -3,15 +3,16 @@ from contextlib import asynccontextmanager
 
 from pymongo.errors import PyMongoError
 
-from pymongo.errors import PyMongoError
 from .database import check_connection , client
 
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
-    check_connection()
-    yield
-    client.close()
+    try:
+        await check_connection()
+        yield
+    finally:
+        await client.close()
 
 app = FastAPI(
     title="EcoCycle API",
@@ -33,9 +34,9 @@ async def health():
 
 @app.get("/health/db")
 
-def database_health():
+async def database_health():
     try:
-        client.admin.command("ping")
+        await check_connection()
 
         return {
             "status": "healthy",

@@ -1,10 +1,10 @@
 import certifi
-from pymongo import MongoClient
+from pymongo import AsyncMongoClient
 from .config import MONGO_URI, DB_NAME
 
-client = MongoClient(MONGO_URI,
-                     tlsCAFile = certifi.where(),
-                     serverSelectionTimeoutMS = 5000)
+client = AsyncMongoClient(MONGO_URI,
+                          tlsCAFile=certifi.where(),
+                          serverSelectionTimeoutMS=5000)
 db =client[DB_NAME]
 
 def check_connection():
