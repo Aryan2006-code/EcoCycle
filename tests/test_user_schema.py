@@ -19,11 +19,12 @@ external_data = {
 db_data={
     "_id": ObjectId(),
     "name": "aryan",
-    "email": "aryan@example.com",
+    "email": "Aryan@example.com",
     "password_hash": "hashed_password",
     "phone": "9765432109",
     "role": "GENERATOR",
-    "account_type": "HOUSEHOLD"
+    "account_type": "HOUSEHOLD",
+    "is_active": True
 }
 
 
