@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException
 from contextlib import asynccontextmanager
-
+from app.repositories.user import create_user_indexes
 from pymongo.errors import PyMongoError
 
 from .database import check_connection, client
@@ -10,6 +10,7 @@ from .database import check_connection, client
 async def lifespan(app: FastAPI):
     try:
         await check_connection()
+        await create_user_indexes()
         yield
     finally:
         await client.close()
