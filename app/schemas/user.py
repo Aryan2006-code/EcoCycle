@@ -55,12 +55,6 @@ class UserCreate(BaseModel):
             return value.strip().lower()
         return value
 
-    @field_validator("email", mode="before")
-    @classmethod
-    def normalize_email(cls, value):
-        if isinstance(value, str):
-            return value.strip().lower()
-        return value
 
 
 class UserLogin(BaseModel):
@@ -72,6 +66,7 @@ class UserLogin(BaseModel):
 
 class UserInDB(BaseModel):
     model_config = ConfigDict(arbitrary_types_allowed=True)
+
     id: ObjectId = Field(alias="_id")
     name: str = Field(min_length=2, max_length=100)
     email: EmailStr

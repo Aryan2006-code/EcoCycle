@@ -51,6 +51,7 @@ async def test_get_user_by_id(user_id: ObjectId):
     user = await get_user_by_id(user_id)
 
     # Write your assertions 
+    assert user is not None
     assert user['_id'] == user_id
 
     print("PASS: get_user_by_id")
@@ -58,7 +59,7 @@ async def test_get_user_by_id(user_id: ObjectId):
 
 async def test_email_exists(email: str):
     # Implement independently
-    result =  await email_exists(email) is not None
+    result =  await email_exists(email) 
     assert result is True
     print("PASS: email_exists")
 
@@ -86,13 +87,34 @@ async def test_email_not_exists():
 
     user = await email_exists(email)
 
-    assert user is None
+    assert user is False
 
     print("PASS: nonexistent_email")
 
 
+async def test_duplicate_email(user_data: dict):
+    duplicate_data = user_data.copy()
+
+    duplicate_data.pop("_id", None)
+
+    try:
+        await create_user(duplicate_data)
+
+    except DuplicateKeyError:
+        print("PASS: duplicate_email")
+
+    else:
+        raise AssertionError(
+            "Duplicate email was accepted"
+        )
+
 
 async def main():
+
+    if db.name != "test_ecocycle":
+        raise RuntimeError("test must use test_ecocycle database")
+
+    print("using database", db.name)
     try:
         await create_user_indexes()
 
@@ -103,7 +125,8 @@ async def main():
         await test_email_exists(user_data["email"])
         await test_nonexistent_email()
         await test_nonexistent_id()
-        test_email_not_exists()
+        await test_email_not_exists()
+        await test_duplicate_email(user_data)
 
     finally:
         try:
